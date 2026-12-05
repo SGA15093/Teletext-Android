@@ -12135,4 +12135,9 @@
     <string name="AdsInfoCompactLaunchTitle">Easy to Launch</string>
     <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
     <string name="AdsInfoCompactButton">Launch your Ad</string>
+    <string name="GroupNotificationKeywords">Group notification keywords</string>
+    <string name="GroupNotificationKeywordsOn">On</string>
+    <string name="GroupNotificationKeywordsOff">Off</string>
+    <string name="GroupNotificationKeywordsHint">Keywords, separated by commas or new lines</string>
+    <string name="GroupNotificationKeywordsInfo">When set, only group messages containing one of these keywords can notify you, including mentions. Matching ignores case and works within words. Leave empty to turn off. Telegram notification and mention settings still apply. Applies to new notifications on this account; older notifications may remain. Pushes without message text cannot be matched. Calls, reactions and in-chat sounds are not filtered.</string>
 </resources>

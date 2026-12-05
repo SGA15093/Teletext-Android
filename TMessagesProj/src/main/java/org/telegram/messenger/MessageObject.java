@@ -187,6 +187,8 @@ public class MessageObject {
     public long localSentGroupId;
     public boolean localChannel;
     public boolean localSupergroup;
+    // True only when the push payload contains actual group message text.
+    public boolean groupKeywordPushText;
     public Boolean cachedIsSupergroup;
     public boolean localEdit;
     public StoriesController.StoriesList parentStoriesList;

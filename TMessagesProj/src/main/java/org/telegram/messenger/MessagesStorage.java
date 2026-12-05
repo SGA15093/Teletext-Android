@@ -1824,6 +1824,10 @@ public class MessagesStorage extends BaseController {
                     flags |= 2;
                 }
 
+                if (message.groupKeywordPushText) {
+                    flags |= 4;
+                }
+
                 SQLitePreparedStatement state = database.executeFast("REPLACE INTO unread_push_messages VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
                 state.requery();
                 state.bindLong(1, message.getDialogId());
@@ -4730,6 +4734,7 @@ public class MessagesStorage extends BaseController {
                             }
 
                             MessageObject messageObject = new MessageObject(currentAccount, message, messageText, name, userName, (flags & 1) != 0, (flags & 2) != 0, (message.flags & 0x80000000) != 0, false);
+                            messageObject.groupKeywordPushText = (flags & 4) != 0;
                             final int is_reaction = cursor.intValue(10);
                             messageObject.isReactionPush = is_reaction == 1;
                             messageObject.isStoryReactionPush = is_reaction == 2;

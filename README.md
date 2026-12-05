@@ -14,6 +14,12 @@ There are several things we require from **all developers** for the moment.
 3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
 4. Please remember to publish **your** code too in order to comply with the licences.
 
+### Group notification keywords
+
+In **Settings → Notifications and Sounds → Group notification keywords**, enter one or more keywords or phrases separated by commas or new lines. When the list is not empty, new group message notifications (including mentions) are limited to messages whose text or caption contains a keyword, ignoring case. Clear the list to turn the filter off. The setting is local to each account and device; it does not change unread counts, private chats, channels, calls, reactions, or in-chat sounds. Telegram's normal notification and mention rules still apply, so a match does not guarantee a notification. Notifications already displayed may remain until dismissed or read.
+
+Push notifications sometimes contain only a generic description instead of the message text (for example when previews are unavailable). Those group pushes cannot be matched and are suppressed while the filter is enabled; the full message can still be matched if received by the app later. Service messages without matching message text are also suppressed.
+
 ### API, Protocol documentation
 
 Telegram API manuals: https://core.telegram.org/api
