@@ -1488,6 +1488,7 @@ public class PushListenerController {
                                     messageOwner.from_scheduled = scheduled;
 
                                     MessageObject messageObject = new MessageObject(currentAccount, messageOwner, messageText, name, userName, localMessage, channel, supergroup, edited);
+                                    messageObject.groupKeywordPushText = "CHAT_MESSAGE_TEXT".equals(loc_key);
                                     if (topicId != 0) {
                                         messageObject.messageOwner.reply_to = new TLRPC.TL_messageReplyHeader();
                                         messageObject.messageOwner.reply_to.forum_topic = true;

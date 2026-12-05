@@ -22,10 +22,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.text.InputType;
 import android.util.LongSparseArray;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -38,6 +40,7 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.GroupNotificationKeywords;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.MessagesController;
@@ -111,6 +114,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
     private int privateRow;
     @Keep
     private int groupRow;
+    private int groupKeywordsRow;
     @Keep
     private int channelsRow;
     @Keep
@@ -184,6 +188,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         channelsRow = rowCount++;
         storiesRow = rowCount++;
         reactionsRow = rowCount++;
+        groupKeywordsRow = rowCount++;
         notificationsSection2Row = rowCount++;
 
         callsSectionRow = rowCount++;
@@ -515,7 +520,28 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
             if (getParentActivity() == null) {
                 return;
             }
-            if (position == privateRow || position == groupRow || position == channelsRow || position == storiesRow || position == reactionsRow) {
+            if (position == groupKeywordsRow) {
+                EditText input = new EditText(getParentActivity());
+                input.setSingleLine(false);
+                input.setMinLines(2);
+                input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+                input.setTextColor(Theme.getColor(Theme.key_dialogTextBlack));
+                input.setHint(getString(R.string.GroupNotificationKeywordsHint));
+                input.setText(getNotificationsSettings().getString(GroupNotificationKeywords.PREFERENCE_KEY, ""));
+                input.setSelection(input.length());
+                FrameLayout container = new FrameLayout(getParentActivity());
+                container.addView(input, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, android.view.Gravity.TOP, 24, 0, 24, 0));
+                AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+                builder.setTitle(getString(R.string.GroupNotificationKeywords));
+                builder.setMessage(getString(R.string.GroupNotificationKeywordsInfo));
+                builder.setView(container);
+                builder.setPositiveButton(getString(R.string.Save), (dialog, which) -> {
+                    getNotificationsSettings().edit().putString(GroupNotificationKeywords.PREFERENCE_KEY, input.getText().toString()).apply();
+                    adapter.notifyItemChanged(groupKeywordsRow);
+                });
+                builder.setNegativeButton(getString(R.string.Cancel), null);
+                showDialog(builder.create());
+            } else if (position == privateRow || position == groupRow || position == channelsRow || position == storiesRow || position == reactionsRow) {
                 int type;
                 ArrayList<NotificationException> exceptions;
                 ArrayList<NotificationException> autoExceptions = null;
@@ -1149,7 +1175,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                     } else {
                         builder.append(getString("TapToChange", R.string.TapToChange));
                     }
-                    checkCell.setTextAndValueAndIconAndCheck(text, builder, icon, enabled, iconType, false, position != reactionsRow);
+                    checkCell.setTextAndValueAndIconAndCheck(text, builder, icon, enabled, iconType, false, true);
                     break;
                 }
                 case 4: {
@@ -1158,7 +1184,10 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 case 5: {
                     TextSettingsCell textCell = (TextSettingsCell) holder.itemView;
                     SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                    if (position == callsRingtoneRow) {
+                    if (position == groupKeywordsRow) {
+                        boolean enabled = GroupNotificationKeywords.isEnabled(preferences.getString(GroupNotificationKeywords.PREFERENCE_KEY, ""));
+                        textCell.setTextAndValue(getString(R.string.GroupNotificationKeywords), getString(enabled ? R.string.GroupNotificationKeywordsOn : R.string.GroupNotificationKeywordsOff), false, false);
+                    } else if (position == callsRingtoneRow) {
                         String value = preferences.getString("CallsRingtone", getString("DefaultRingtone", R.string.DefaultRingtone));
                         if (value.equals("NoSound")) {
                             value = getString("NoSound", R.string.NoSound);

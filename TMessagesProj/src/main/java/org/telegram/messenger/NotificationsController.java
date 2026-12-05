@@ -1201,6 +1201,11 @@ public class NotificationsController extends BaseController implements Notificat
                 } else {
                     isChannel = false;
                 }
+                if (dialogId != openedDialogId || !ApplicationLoader.isScreenOn) {
+                    if (!matchesGroupNotificationKeywords(messageObject, preferences)) {
+                        continue;
+                    }
+                }
                 long did;
                 if (messageObject.isStoryReactionPush) {
                     did = messageObject.getDialogId();
@@ -1614,6 +1619,9 @@ public class NotificationsController extends BaseController implements Notificat
                         continue;
                     }
                     MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
+                    if (!matchesGroupNotificationKeywords(messageObject, preferences)) {
+                        continue;
+                    }
                     if (isPersonalMessage(messageObject)) {
                         personalCount++;
                     }
@@ -1685,6 +1693,9 @@ public class NotificationsController extends BaseController implements Notificat
                 for (int a = 0; a < push.size(); a++) {
                     MessageObject messageObject = push.get(a);
                     int mid = messageObject.getId();
+                    if (!matchesGroupNotificationKeywords(messageObject, preferences)) {
+                        continue;
+                    }
                     if (pushMessagesDict.indexOfKey(mid) >= 0) {
                         continue;
                     }
@@ -3322,6 +3333,23 @@ public class NotificationsController extends BaseController implements Notificat
         } catch (Exception e) {
             FileLog.e(e);
         }
+    }
+
+    private boolean matchesGroupNotificationKeywords(MessageObject messageObject, SharedPreferences preferences) {
+        String keywords = preferences.getString(GroupNotificationKeywords.PREFERENCE_KEY, "");
+        if (!GroupNotificationKeywords.isEnabled(keywords) || messageObject.isReactionPush ||
+                messageObject.isStoryReactionPush || messageObject.isStoryPush || messageObject.isOauthPush ||
+                messageObject.messageOwner == null || messageObject.messageOwner.peer_id == null) {
+            return true;
+        }
+        TLRPC.Peer peer = messageObject.messageOwner.peer_id;
+        boolean group = peer.chat_id != 0 || peer.channel_id != 0 && messageObject.isSupergroup();
+        if (!group) return true;
+        // Push summaries and media placeholders can contain sender names or translated labels,
+        // not the message body. Never treat those as a keyword match.
+        if (messageObject.isFcmMessage() && !messageObject.groupKeywordPushText) return false;
+        if (messageObject.messageOwner.action != null && !(messageObject.messageOwner.action instanceof TLRPC.TL_messageActionEmpty)) return false;
+        return GroupNotificationKeywords.matches(keywords, messageObject.messageOwner.message);
     }
 
     private boolean isPersonalMessage(MessageObject messageObject) {
